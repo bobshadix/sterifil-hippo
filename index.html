@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="HiPPO Sales"/>
+<meta name="theme-color" content="#003366"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<title>Sterifil — Assistant HiPPO H1</title>
+<style>
+:root {
+  --blue-dark: #003366;
+  --blue-mid: #00509E;
+  --blue-light: #E8F0FA;
+  --teal: #1D9E75;
+  --teal-light: #E1F5EE;
+  --white: #ffffff;
+  --gray-bg: #F4F6FA;
+  --gray-border: #DDE3EE;
+  --gray-text: #6B7A99;
+  --text: #1A2340;
+  --danger: #C0392B;
+  --warning: #E67E22;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--blue-dark);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--text);}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;background:var(--white);}
+
+/* HEADER */
+#header{
+  background:var(--blue-dark);
+  padding:calc(var(--safe-top) + 12px) 16px 12px;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.3);
+  flex-shrink:0;
+}
+#header .logo-wrap{display:flex;align-items:center;gap:10px;flex:1;}
+#header .logo-circle{
+  width:40px;height:40px;border-radius:50%;
+  background:var(--white);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:14px;color:var(--blue-dark);
+  flex-shrink:0;
+}
+#header .titles .brand{font-size:11px;color:rgba(255,255,255,0.6);letter-spacing:0.5px;text-transform:uppercase;}
+#header .titles .product{font-size:16px;font-weight:600;color:var(--white);}
+#header .lang-btn{
+  background:rgba(255,255,255,0.15);border:none;
+  color:var(--white);font-size:13px;font-weight:500;
+  padding:6px 12px;border-radius:20px;cursor:pointer;
+  flex-shrink:0;
+}
+#header .lang-btn:active{background:rgba(255,255,255,0.25);}
+
+/* TABS */
+#tabs{
+  display:flex;background:var(--blue-dark);
+  border-bottom:2px solid rgba(255,255,255,0.1);
+  flex-shrink:0;
+}
+.tab{
+  flex:1;padding:10px;text-align:center;
+  color:rgba(255,255,255,0.55);font-size:12px;font-weight:500;
+  cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;
+  transition:all 0.2s;
+}
+.tab.active{color:var(--white);border-bottom-color:var(--teal);}
+
+/* VIEWS */
+#views{flex:1;overflow:hidden;position:relative;}
+.view{position:absolute;inset:0;overflow-y:auto;display:none;flex-direction:column;}
+.view.active{display:flex;}
+
+/* CHAT VIEW */
+#messages{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:var(--gray-bg);}
+.msg{display:flex;gap:8px;align-items:flex-end;animation:fadeUp 0.25s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{flex-direction:row-reverse;}
+.bot-av{width:30px;height:30px;background:var(--blue-dark);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--white);flex-shrink:0;}
+.bubble{max-width:78%;padding:10px 13px;font-size:14px;line-height:1.55;border-radius:18px;}
+.msg.bot .bubble{background:var(--white);color:var(--text);border-radius:4px 18px 18px 18px;box-shadow:0 1px 4px rgba(0,0,0,0.08);}
+.msg.user .bubble{background:var(--blue-dark);color:var(--white);border-radius:18px 18px 4px 18px;}
+.bubble ul{padding-left:16px;margin:6px 0;}
+.bubble li{margin-bottom:4px;}
+.bubble strong{font-weight:600;}
+.bubble .share-btn{
+  display:inline-flex;align-items:center;gap:5px;margin-top:8px;
+  background:var(--teal-light);color:var(--teal);
+  border:none;border-radius:12px;padding:5px 10px;font-size:12px;cursor:pointer;
+}
+.typing-bubble{display:flex;gap:5px;padding:12px 14px;}
+.dot{width:7px;height:7px;background:var(--blue-mid);border-radius:50%;animation:bounce 1.2s infinite ease-in-out;}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+/* QUICK QUESTIONS */
+#quick-wrap{background:var(--white);border-top:1px solid var(--gray-border);padding:8px 12px;flex-shrink:0;}
+#quick-label{font-size:11px;color:var(--gray-text);margin-bottom:6px;}
+#quick-scroll{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
+#quick-scroll::-webkit-scrollbar{display:none;}
+.qbtn{
+  white-space:nowrap;font-size:12px;font-weight:500;
+  padding:6px 12px;border-radius:16px;
+  border:1.5px solid var(--blue-mid);color:var(--blue-mid);
+  background:transparent;cursor:pointer;flex-shrink:0;
+  transition:all 0.15s;
+}
+.qbtn:active{background:var(--blue-light);}
+
+/* INPUT BAR */
+#input-bar{
+  background:var(--white);
+  border-top:1px solid var(--gray-border);
+  padding:10px 12px calc(10px + var(--safe-bot));
+  display:flex;gap:8px;align-items:flex-end;
+  flex-shrink:0;
+}
+#user-input{
+  flex:1;padding:9px 13px;border-radius:22px;
+  border:1.5px solid var(--gray-border);
+  background:var(--gray-bg);color:var(--text);
+  font-size:14px;font-family:inherit;
+  resize:none;max-height:100px;outline:none;
+  transition:border-color 0.15s;
+}
+#user-input:focus{border-color:var(--blue-mid);}
+#send-btn{
+  width:42px;height:42px;border-radius:50%;
+  background:var(--blue-dark);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:opacity .15s;
+}
+#send-btn:active{opacity:.75;}
+#send-btn:disabled{opacity:.35;cursor:default;}
+#send-btn svg{width:18px;height:18px;fill:var(--white);}
+
+/* HISTORY VIEW */
+#history-view{padding:16px;gap:12px;background:var(--gray-bg);}
+.hist-empty{text-align:center;padding:60px 20px;color:var(--gray-text);font-size:14px;}
+.hist-item{
+  background:var(--white);border-radius:12px;padding:14px;
+  box-shadow:0 1px 4px rgba(0,0,0,0.07);cursor:pointer;
+}
+.hist-item:active{opacity:.8;}
+.hist-item .hi-date{font-size:11px;color:var(--gray-text);margin-bottom:4px;}
+.hist-item .hi-q{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.hist-item .hi-a{font-size:12px;color:var(--gray-text);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.hist-item .hi-actions{display:flex;gap:8px;margin-top:8px;}
+.hi-share{font-size:11px;color:var(--teal);background:var(--teal-light);border:none;border-radius:10px;padding:4px 10px;cursor:pointer;}
+.hi-del{font-size:11px;color:var(--danger);background:#fdf0f0;border:none;border-radius:10px;padding:4px 10px;cursor:pointer;}
+#clear-all-btn{
+  margin:0 16px 16px;padding:12px;
+  background:var(--white);border:1.5px solid var(--danger);
+  border-radius:10px;color:var(--danger);font-size:13px;font-weight:500;
+  cursor:pointer;text-align:center;display:none;
+}
+
+/* PRODUCT SHEETS VIEW */
+#sheets-view{padding:16px;gap:12px;background:var(--gray-bg);}
+.sheet-card{
+  background:var(--white);border-radius:14px;
+  box-shadow:0 1px 4px rgba(0,0,0,0.07);overflow:hidden;
+}
+.sheet-header{
+  background:var(--blue-dark);padding:14px 16px;
+  display:flex;align-items:center;gap:10px;
+}
+.sheet-icon{width:36px;height:36px;background:rgba(255,255,255,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.sheet-icon svg{width:20px;height:20px;fill:var(--white);}
+.sheet-title{font-size:15px;font-weight:600;color:var(--white);}
+.sheet-subtitle{font-size:11px;color:rgba(255,255,255,0.65);margin-top:1px;}
+.sheet-body{padding:14px 16px;}
+.spec-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--gray-border);font-size:13px;}
+.spec-row:last-child{border-bottom:none;}
+.spec-label{color:var(--gray-text);}
+.spec-val{font-weight:600;color:var(--text);text-align:right;max-width:55%;}
+.badge-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.badge{font-size:11px;font-weight:500;padding:4px 10px;border-radius:12px;background:var(--blue-light);color:var(--blue-mid);}
+.badge.green{background:var(--teal-light);color:var(--teal);}
+.objection-item{padding:10px 0;border-bottom:1px solid var(--gray-border);}
+.objection-item:last-child{border-bottom:none;}
+.obj-q{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.obj-a{font-size:12px;color:var(--gray-text);line-height:1.5;}
+.ask-ai-btn{
+  width:100%;margin-top:12px;padding:11px;
+  background:var(--blue-dark);border:none;border-radius:10px;
+  color:var(--white);font-size:13px;font-weight:500;cursor:pointer;
+}
+.ask-ai-btn:active{opacity:.85;}
+
+/* SETTINGS VIEW */
+#settings-view{padding:16px;gap:12px;background:var(--gray-bg);}
+.settings-section{background:var(--white);border-radius:14px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.07);}
+.settings-title{font-size:12px;font-weight:600;color:var(--gray-text);text-transform:uppercase;letter-spacing:.5px;padding:14px 16px 6px;}
+.setting-row{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--gray-border);gap:12px;}
+.setting-row:last-child{border-bottom:none;}
+.setting-row svg{width:20px;height:20px;flex-shrink:0;}
+.setting-info{flex:1;}
+.setting-label{font-size:14px;color:var(--text);font-weight:500;}
+.setting-desc{font-size:12px;color:var(--gray-text);margin-top:2px;}
+.toggle{width:44px;height:26px;background:var(--gray-border);border-radius:13px;position:relative;cursor:pointer;flex-shrink:0;transition:background .2s;}
+.toggle.on{background:var(--teal);}
+.toggle::after{content:'';position:absolute;width:20px;height:20px;background:var(--white);border-radius:50%;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.toggle.on::after{transform:translateX(18px);}
+.about-card{background:var(--white);border-radius:14px;padding:20px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,0.07);}
+.about-logo{font-size:28px;font-weight:700;color:var(--blue-dark);margin-bottom:4px;}
+.about-sub{font-size:12px;color:var(--gray-text);}
+.about-divider{height:1px;background:var(--gray-border);margin:14px 0;}
+.about-info{font-size:12px;color:var(--gray-text);line-height:1.7;}
+
+/* OFFLINE BANNER */
+#offline-banner{
+  background:var(--warning);color:var(--white);
+  font-size:12px;text-align:center;padding:6px;
+  display:none;flex-shrink:0;
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- OFFLINE BANNER -->
+  <div id="offline-banner">⚠️ Mode hors-ligne — réponses depuis le cache</div>
+
+  <!-- HEADER -->
+  <div id="header">
+    <div class="logo-wrap">
+      <div class="logo-circle">SF</div>
+      <div class="titles">
+        <div class="brand">Sterifil</div>
+        <div class="product">Assistant HiPPO H1 CGM</div>
+      </div>
+    </div>
+    <button class="lang-btn" id="lang-toggle">FR</button>
+  </div>
+
+  <!-- TABS -->
+  <div id="tabs">
+    <div class="tab active" onclick="switchTab('chat')" id="tab-chat">💬 Chat</div>
+    <div class="tab" onclick="switchTab('sheets')" id="tab-sheets">📋 Produit</div>
+    <div class="tab" onclick="switchTab('history')" id="tab-history">🕐 Historique</div>
+    <div class="tab" onclick="switchTab('settings')" id="tab-settings">⚙️ Réglages</div>
+  </div>
+
+  <!-- VIEWS -->
+  <div id="views">
+
+    <!-- CHAT VIEW -->
+    <div class="view active" id="chat-view">
+      <div id="messages"></div>
+      <div id="quick-wrap">
+        <div id="quick-label">Questions rapides</div>
+        <div id="quick-scroll">
+          <button class="qbtn" onclick="quickAsk('points-cles')">Points clés</button>
+          <button class="qbtn" onclick="quickAsk('vs-concurrents')">vs Concurrents</button>
+          <button class="qbtn" onclick="quickAsk('patients-cibles')">Patients cibles</button>
+          <button class="qbtn" onclick="quickAsk('objections')">Gérer objections</button>
+          <button class="qbtn" onclick="quickAsk('fonctionnement')">Comment ça marche</button>
+          <button class="qbtn" onclick="quickAsk('certifications')">Certifications</button>
+        </div>
+      </div>
+      <div id="input-bar">
+        <textarea id="user-input" placeholder="Posez votre question..." rows="1"></textarea>
+        <button id="send-btn" onclick="sendMsg()" disabled>
+          <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- PRODUCT SHEETS -->
+    <div class="view" id="sheets-view">
+
+      <!-- Tech specs -->
+      <div class="sheet-card">
+        <div class="sheet-header">
+          <div class="sheet-icon"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg></div>
+          <div><div class="sheet-title">Spécifications Techniques</div><div class="sheet-subtitle">HiPPO H1 CGM Sensor</div></div>
+        </div>
+        <div class="sheet-body">
+          <div class="spec-row"><span class="spec-label">Durée de port</span><span class="spec-val">14 jours continus</span></div>
+          <div class="spec-row"><span class="spec-label">Fréquence mesures</span><span class="spec-val">Toutes les 3 minutes</span></div>
+          <div class="spec-row"><span class="spec-label">Technologie</span><span class="spec-val">Enzymatique 3ème génération</span></div>
+          <div class="spec-row"><span class="spec-label">Transmission</span><span class="spec-val">Bluetooth automatique</span></div>
+          <div class="spec-row"><span class="spec-label">Piqûres au doigt</span><span class="spec-val">Non requises</span></div>
+          <div class="spec-row"><span class="spec-label">Compatible</span><span class="spec-val">iOS, Android, Apple Watch</span></div>
+          <div class="spec-row"><span class="spec-label">Certification</span><span class="spec-val">CE-MDR</span></div>
+          <div class="spec-row"><span class="spec-label">Âge minimum</span><span class="spec-val">3 ans (certifié pédiatrique)</span></div>
+          <div class="badge-row">
+            <span class="badge green">✔ Hyperglycémie</span>
+            <span class="badge green">✔ Hypoglycémie</span>
+            <span class="badge">Rapports AGP</span>
+            <span class="badge">Suivi illimité</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Population cible -->
+      <div class="sheet-card">
+        <div class="sheet-header" style="background:var(--teal);">
+          <div class="sheet-icon"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></div>
+          <div><div class="sheet-title">Population Cible</div><div class="sheet-subtitle">Profils patients indiqués</div></div>
+        </div>
+        <div class="sheet-body">
+          <div class="spec-row"><span class="spec-label">Diabète Type 1</span><span class="spec-val" style="color:var(--teal)">✔ Indiqué</span></div>
+          <div class="spec-row"><span class="spec-label">Diabète Type 2</span><span class="spec-val" style="color:var(--teal)">✔ Indiqué</span></div>
+          <div class="spec-row"><span class="spec-label">Enfants ≥ 3 ans</span><span class="spec-val" style="color:var(--teal)">✔ Certifié</span></div>
+          <div class="spec-row"><span class="spec-label">Femmes enceintes</span><span class="spec-val" style="color:var(--teal)">✔ Indiqué</span></div>
+          <div class="spec-row"><span class="spec-label">Suivi à distance</span><span class="spec-val" style="color:var(--teal)">✔ Famille / Médecins</span></div>
+        </div>
+      </div>
+
+      <!-- Objections fréquentes -->
+      <div class="sheet-card">
+        <div class="sheet-header" style="background:#1A2340;">
+          <div class="sheet-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg></div>
+          <div><div class="sheet-title">Objections Fréquentes</div><div class="sheet-subtitle">Réponses prêtes à l'emploi</div></div>
+        </div>
+        <div class="sheet-body">
+          <div class="objection-item">
+            <div class="obj-q">❓ "C'est trop cher"</div>
+            <div class="obj-a">Le HiPPO H1 offre 14 jours de monitoring continu sans piqûre, réduisant les coûts des bandelettes à long terme. Le ROI est démontré par la prévention des complications diabétiques.</div>
+          </div>
+          <div class="objection-item">
+            <div class="obj-q">❓ "Pourquoi pas FreeStyle Libre ?"</div>
+            <div class="obj-a">HiPPO H1 utilise la technologie enzymatique de 3ème génération (plus stable), est certifié dès 3 ans, inclut les rapports AGP pro, est compatible Apple Watch et offre un suivi illimité de patients.</div>
+          </div>
+          <div class="objection-item">
+            <div class="obj-q">❓ "Le capteur est-il précis ?"</div>
+            <div class="obj-a">Oui — technologie enzymatique 3ème génération, validée cliniquement, avec certification CE-MDR. Performance stable sur toute la durée des 14 jours.</div>
+          </div>
+          <div class="objection-item">
+            <div class="obj-q">❓ "Est-ce douloureux à poser ?"</div>
+            <div class="obj-a">Non, l'insertion est quasi indolore. Le capteur est petit et discret, conçu pour le port quotidien confortable, certifié même pour les enfants de 3 ans.</div>
+          </div>
+          <button class="ask-ai-btn" onclick="switchTab('chat');setTimeout(()=>{typeQuestion('Comment répondre à une objection sur le prix du HiPPO H1 ?')},300)">
+            🤖 Demander à l'IA d'autres réponses →
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- HISTORY VIEW -->
+    <div class="view" id="history-view">
+      <button id="clear-all-btn" onclick="clearHistory()">🗑️ Effacer tout l'historique</button>
+      <div id="history-list"><div class="hist-empty">Aucun historique pour l'instant.<br>Commencez une conversation !</div></div>
+    </div>
+
+    <!-- SETTINGS VIEW -->
+    <div class="view" id="settings-view">
+      <div class="settings-section">
+        <div class="settings-title">Préférences</div>
+        <div class="setting-row">
+          <svg viewBox="0 0 24 24" fill="var(--blue-mid)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+          <div class="setting-info"><div class="setting-label">Cache hors-ligne</div><div class="setting-desc">Mémorise les dernières réponses</div></div>
+          <div class="toggle on" id="toggle-cache" onclick="toggleSetting('cache')"></div>
+        </div>
+        <div class="setting-row">
+          <svg viewBox="0 0 24 24" fill="var(--teal)"><path d="M13 2.05V4.05C17.39 4.59 20.5 8.58 19.96 12.97C19.5 16.61 16.64 19.5 13 19.93V21.93C18.5 21.38 22.5 16.5 21.95 11C21.5 6.25 17.73 2.5 13 2.05M11 2.06C9.05 2.25 7.19 3 5.67 4.26L7.1 5.74C8.22 4.84 9.57 4.26 11 4.06V2.06M4.26 5.67C3 7.19 2.25 9.04 2.05 11H4.05C4.24 9.58 4.8 8.23 5.69 7.1L4.26 5.67M2.06 13C2.26 14.96 3.03 16.81 4.27 18.33L5.69 16.9C4.81 15.77 4.24 14.42 4.06 13H2.06M7.1 18.37L5.67 19.74C7.18 21 9.04 21.79 11 22V20C9.58 19.82 8.23 19.25 7.1 18.37M12 8L9 11H11V16H13V11H15L12 8Z"/></svg>
+          <div class="setting-info"><div class="setting-label">Sauvegarder l'historique</div><div class="setting-desc">Conserver les conversations</div></div>
+          <div class="toggle on" id="toggle-history" onclick="toggleSetting('historyEnabled')"></div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-title">Langue / اللغة / Language</div>
+        <div class="setting-row" onclick="setLang('fr')" style="cursor:pointer;">
+          <svg viewBox="0 0 24 24" fill="var(--blue-dark)"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2z"/></svg>
+          <div class="setting-info"><div class="setting-label">🇫🇷 Français</div></div>
+          <div id="check-fr" style="color:var(--teal);font-size:16px;">✔</div>
+        </div>
+        <div class="setting-row" onclick="setLang('en')" style="cursor:pointer;">
+          <svg viewBox="0 0 24 24" fill="var(--blue-mid)"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2z"/></svg>
+          <div class="setting-info"><div class="setting-label">🇬🇧 English</div></div>
+          <div id="check-en" style="color:transparent;font-size:16px;">✔</div>
+        </div>
+        <div class="setting-row" onclick="setLang('ar')" style="cursor:pointer;">
+          <svg viewBox="0 0 24 24" fill="var(--blue-mid)"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2z"/></svg>
+          <div class="setting-info"><div class="setting-label">🇲🇦 العربية</div></div>
+          <div id="check-ar" style="color:transparent;font-size:16px;">✔</div>
+        </div>
+      </div>
+
+      <div class="about-card">
+        <div class="about-logo">STERIFIL</div>
+        <div class="about-sub">Assistant Commercial HiPPO H1 CGM — v2.0</div>
+        <div class="about-divider"></div>
+        <div class="about-info">
+          Lotissement Taoufik, Rue 1, Sidi Maârouf<br>
+          20 270 Casablanca, Maroc<br>
+          +212 522 974 433<br>
+          sterifil@sterifil.com
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end views -->
+</div><!-- end app -->
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────
+const state = {
+  lang: 'fr',
+  historyEnabled: true,
+  cacheEnabled: true,
+  conversation: [],
+  isLoading: false
+};
+const responseCache = {};
+
+// ─── LANGUAGE STRINGS ─────────────────────────────────────────────
+const i18n = {
+  fr: {
+    placeholder: 'Posez votre question...',
+    welcome: 'Bonjour ! Je suis votre assistant commercial <strong>Sterifil</strong> dédié au HiPPO H1 CGM. Comment puis-je vous aider ?',
+    quickLabel: 'Questions rapides',
+    offline: '⚠️ Mode hors-ligne — réponses depuis le cache',
+    systemPrompt: `Tu es un assistant commercial expert du HiPPO H1 CGM pour la société STERIFIL (Casablanca, Maroc). STERIFIL est une entreprise marocaine fondée en 1986, spécialisée dans la distribution de dispositifs médicaux, représentant plus de 20 marques internationales dont HiPPO Medical. Tu aides les commerciaux Sterifil à vendre le HiPPO H1 CGM. Réponds en FRANÇAIS, de manière concise, professionnelle et orientée vente. Max 4-5 points par réponse. Utilise des listes à puces.
+
+PRODUIT HiPPO H1 CGM:
+- Technologie enzymatique 3ème génération (haute précision)
+- 14 jours de port continu, mesures toutes les 3 minutes
+- Sans piqûre au doigt (Bluetooth automatique)
+- Certifié CE-MDR, validé pour enfants ≥ 3 ans et femmes enceintes
+- Alertes hypo/hyperglycémie en temps réel
+- App mobile iOS/Android + Apple Watch compatible
+- Rapports AGP professionnels + suivi illimité de patients
+- Partage données avec famille/médecins
+- Expansion : Europe, Amérique Latine, Asie
+- Concurrent : Dexcom, FreeStyle Libre (Abbott), Medtronic
+- Avantage : technologie 3ème gen, certif pédiatrique, prix compétitif, iWatch, suivi illimité`
+  },
+  en: {
+    placeholder: 'Ask your question...',
+    welcome: 'Hello! I am your <strong>Sterifil</strong> commercial assistant for the HiPPO H1 CGM. How can I help you?',
+    quickLabel: 'Quick questions',
+    offline: '⚠️ Offline mode — cached responses',
+    systemPrompt: `You are an expert sales assistant for the HiPPO H1 CGM for STERIFIL (Casablanca, Morocco). STERIFIL is a Moroccan company founded in 1986, specializing in medical device distribution, representing 20+ international brands including HiPPO Medical. Help Sterifil sales reps sell the HiPPO H1 CGM. Reply in ENGLISH, concisely and professionally. Max 4-5 bullet points.
+
+HIPPO H1 CGM:
+- 3rd-generation enzyme technology (high accuracy)
+- 14-day continuous wear, readings every 3 minutes
+- No finger pricks (automatic Bluetooth)
+- CE-MDR certified, validated for children ≥ 3 years and pregnant women
+- Real-time hypo/hyperglycemia alerts
+- iOS/Android app + Apple Watch compatible
+- Professional AGP reports + unlimited patient follow capability
+- Data sharing with family/doctors
+- Expansion: Europe, Latin America, Asia
+- Competitors: Dexcom, FreeStyle Libre (Abbott), Medtronic`
+  },
+  ar: {
+    placeholder: 'اطرح سؤالك...',
+    welcome: 'مرحباً! أنا مساعدك التجاري لـ<strong>ستيريفيل</strong> لجهاز HiPPO H1 CGM. كيف يمكنني مساعدتك؟',
+    quickLabel: 'أسئلة سريعة',
+    offline: '⚠️ وضع عدم الاتصال — ردود مخبأة',
+    systemPrompt: `أنت مساعد مبيعات خبير في جهاز HiPPO H1 CGM لشركة STERIFIL (الدار البيضاء، المغرب). STERIFIL شركة مغربية تأسست عام 1986 متخصصة في توزيع الأجهزة الطبية وتمثل أكثر من 20 علامة تجارية دولية. ساعد فريق المبيعات. أجب باللغة العربية، بإيجاز ومهنية. حد أقصى 4-5 نقاط.
+
+HiPPO H1 CGM:
+- تقنية إنزيمية من الجيل الثالث (دقة عالية)
+- 14 يوماً ارتداء متواصل، قياسات كل 3 دقائق
+- بدون وخز الأصابع (بلوتوث تلقائي)
+- معتمد CE-MDR، للأطفال من عمر 3 سنوات والحوامل
+- تنبيهات نقص/ارتفاع السكر في الوقت الفعلي
+- تطبيق iOS/Android + متوافق مع Apple Watch
+- تقارير AGP المهنية + متابعة مرضى غير محدودة`
+  }
+};
+
+const quickQuestions = {
+  'points-cles': { fr:'Quels sont les 5 points clés à présenter à un client pour le HiPPO H1 ?', en:'What are the 5 key selling points for the HiPPO H1?', ar:'ما هي النقاط الخمس الرئيسية لتقديم جهاز HiPPO H1 للعميل؟' },
+  'vs-concurrents': { fr:'Comment répondre : "Pourquoi HiPPO plutôt que FreeStyle Libre ou Dexcom ?"', en:'How to answer: "Why HiPPO instead of FreeStyle Libre or Dexcom?"', ar:'كيف أرد: "لماذا HiPPO وليس FreeStyle Libre أو Dexcom؟"' },
+  'patients-cibles': { fr:'Pour quels profils de patients est indiqué le HiPPO H1 ?', en:'Which patient profiles is the HiPPO H1 indicated for?', ar:'ما هي الفئات التي يُشار إليها باستخدام HiPPO H1؟' },
+  'objections': { fr:'Quelles sont les objections les plus fréquentes et comment y répondre ?', en:'What are the most common objections and how to handle them?', ar:'ما هي الاعتراضات الأكثر شيوعاً وكيف أرد عليها؟' },
+  'fonctionnement': { fr:'Comment fonctionne techniquement le capteur HiPPO H1 ? (à expliquer simplement à un médecin)', en:'How does the HiPPO H1 sensor work technically? (simple explanation for a doctor)', ar:'كيف يعمل مستشعر HiPPO H1 تقنياً؟ (شرح بسيط للطبيب)' },
+  'certifications': { fr:'Quelles sont les certifications du HiPPO H1 et leur importance pour la vente ?', en:'What are the HiPPO H1 certifications and why do they matter for sales?', ar:'ما هي شهادات HiPPO H1 وأهميتها للمبيعات؟' }
+};
+
+// ─── INIT ─────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  loadPrefs();
+  showWelcome();
+  renderHistory();
+  updateLangUI();
+  document.getElementById('user-input').addEventListener('input', onInput);
+  document.getElementById('user-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+  });
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+  window.addEventListener('online', () => { document.getElementById('offline-banner').style.display='none'; });
+  window.addEventListener('offline', () => { document.getElementById('offline-banner').style.display='block'; });
+  if (!navigator.onLine) document.getElementById('offline-banner').style.display='block';
+});
+
+function loadPrefs() {
+  try {
+    const p = JSON.parse(localStorage.getItem('sterifil-prefs') || '{}');
+    if (p.lang) state.lang = p.lang;
+    if (p.historyEnabled !== undefined) state.historyEnabled = p.historyEnabled;
+    if (p.cacheEnabled !== undefined) state.cacheEnabled = p.cacheEnabled;
+    updateToggle('toggle-history', state.historyEnabled);
+    updateToggle('toggle-cache', state.cacheEnabled);
+  } catch(e) {}
+}
+function savePrefs() {
+  try { localStorage.setItem('sterifil-prefs', JSON.stringify({ lang: state.lang, historyEnabled: state.historyEnabled, cacheEnabled: state.cacheEnabled })); } catch(e) {}
+}
+
+// ─── TABS ─────────────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.getElementById(name+'-view').classList.add('active');
+  if (name === 'history') renderHistory();
+}
+
+// ─── LANGUAGE ─────────────────────────────────────────────────────
+function setLang(lang) {
+  state.lang = lang;
+  savePrefs();
+  updateLangUI();
+}
+function updateLangUI() {
+  ['fr','en','ar'].forEach(l => {
+    document.getElementById('check-'+l).style.color = l === state.lang ? 'var(--teal)' : 'transparent';
+  });
+  document.getElementById('lang-toggle').textContent = state.lang.toUpperCase();
+  document.getElementById('user-input').placeholder = i18n[state.lang].placeholder;
+  document.getElementById('quick-label').textContent = i18n[state.lang].quickLabel;
+  if (!navigator.onLine) document.getElementById('offline-banner').textContent = i18n[state.lang].offline;
+  document.body.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+}
+document.getElementById('lang-toggle').addEventListener('click', () => {
+  const langs = ['fr','en','ar'];
+  setLang(langs[(langs.indexOf(state.lang)+1)%3]);
+});
+
+// ─── SETTINGS TOGGLES ─────────────────────────────────────────────
+function toggleSetting(key) {
+  state[key] = !state[key];
+  updateToggle('toggle-'+key.replace('Enabled',''), state[key]);
+  savePrefs();
+}
+function updateToggle(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.className = 'toggle' + (val ? ' on' : '');
+}
+
+// ─── WELCOME MESSAGE ──────────────────────────────────────────────
+function showWelcome() {
+  addBotMsg(i18n[state.lang].welcome);
+}
+
+// ─── CHAT ─────────────────────────────────────────────────────────
+function onInput() {
+  const val = this ? this.value : document.getElementById('user-input').value;
+  document.getElementById('send-btn').disabled = !document.getElementById('user-input').value.trim() || state.isLoading;
+  const ta = document.getElementById('user-input');
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight, 100) + 'px';
+}
+
+function addBotMsg(html) {
+  const msgs = document.getElementById('messages');
+  const d = document.createElement('div');
+  d.className = 'msg bot';
+  d.innerHTML = '<div class="bot-av">SF</div><div class="bubble">'+html+'</div>';
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function addUserMsg(text) {
+  const msgs = document.getElementById('messages');
+  const d = document.createElement('div');
+  d.className = 'msg user';
+  d.innerHTML = '<div class="bubble">'+escHtml(text)+'</div>';
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function showTyping() {
+  const msgs = document.getElementById('messages');
+  const d = document.createElement('div');
+  d.className = 'msg bot'; d.id = 'typing';
+  d.innerHTML = '<div class="bot-av">SF</div><div class="bubble typing-bubble"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function removeTyping() { const t = document.getElementById('typing'); if(t) t.remove(); }
+function escHtml(t) { return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function formatReply(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g,'<em>$1</em>')
+    .replace(/^[-•]\s(.+)$/gm,'<li>$1</li>')
+    .replace(/(<li>.*?<\/li>(\n|$))+/gs, m => '<ul>'+m+'</ul>')
+    .replace(/\n/g,'<br>');
+}
+
+function addShareButton(question, answer) {
+  const btn = document.createElement('button');
+  btn.className = 'share-btn';
+  btn.innerHTML = '↗ Partager';
+  btn.onclick = () => shareResponse(question, answer);
+  return btn;
+}
+
+function shareResponse(question, answer) {
+  const text = `[Sterifil — HiPPO H1 CGM]\n\nQ: ${question}\n\nR: ${answer.replace(/<[^>]+>/g,'')}`;
+  if (navigator.share) {
+    navigator.share({ title: 'HiPPO H1 — Info commerciale', text }).catch(()=>{});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => alert('Copié !'));
+  }
+}
+
+async function sendMsg() {
+  if (state.isLoading) return;
+  const inp = document.getElementById('user-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = ''; inp.style.height = 'auto';
+  document.getElementById('send-btn').disabled = true;
+  state.isLoading = true;
+  addUserMsg(text);
+  if (state.cacheEnabled && responseCache[text]) {
+    addBotMsg(responseCache[text]);
+    state.isLoading = false;
+    return;
+  }
+  showTyping();
+  state.conversation.push({ role:'user', content: text });
+  try {
+    const reply = await callAPI();
+    removeTyping();
+    const formatted = formatReply(reply);
+    addBotMsg(formatted + '<br>');
+    const lastBubble = document.getElementById('messages').lastElementChild.querySelector('.bubble');
+    lastBubble.appendChild(addShareButton(text, reply));
+    if (state.cacheEnabled) responseCache[text] = formatted + '<br>';
+    state.conversation.push({ role:'assistant', content: reply });
+    if (state.historyEnabled) saveToHistory(text, reply);
+  } catch(e) {
+    removeTyping();
+    addBotMsg('⚠️ Erreur de connexion. Vérifiez votre réseau.');
+  }
+  state.isLoading = false;
+  document.getElementById('send-btn').disabled = false;
+}
+
+async function callAPI() {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      system: i18n[state.lang].systemPrompt,
+      messages: state.conversation.slice(-10)
+    })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error?.message || 'API error');
+  return data.content[0].text;
+}
+
+function quickAsk(key) {
+  const q = quickQuestions[key][state.lang];
+  typeQuestion(q);
+}
+function typeQuestion(q) {
+  const inp = document.getElementById('user-input');
+  inp.value = q;
+  inp.dispatchEvent(new Event('input'));
+  document.getElementById('send-btn').disabled = false;
+  sendMsg();
+}
+
+// ─── HISTORY ──────────────────────────────────────────────────────
+function saveToHistory(q, a) {
+  try {
+    let hist = JSON.parse(localStorage.getItem('sterifil-hist') || '[]');
+    hist.unshift({ id: Date.now(), date: new Date().toLocaleString('fr-FR'), q, a });
+    if (hist.length > 50) hist = hist.slice(0, 50);
+    localStorage.setItem('sterifil-hist', JSON.stringify(hist));
+  } catch(e) {}
+}
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem('sterifil-hist') || '[]'); } catch(e) { return []; }
+}
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  const hist = getHistory();
+  const btn = document.getElementById('clear-all-btn');
+  if (!hist.length) {
+    list.innerHTML = '<div class="hist-empty">Aucun historique pour l\'instant.<br>Commencez une conversation !</div>';
+    btn.style.display = 'none'; return;
+  }
+  btn.style.display = 'block';
+  list.innerHTML = hist.map(h => `
+    <div class="hist-item" id="hi-${h.id}">
+      <div class="hi-date">${h.date}</div>
+      <div class="hi-q">${escHtml(h.q)}</div>
+      <div class="hi-a">${h.a.replace(/<[^>]+>/g,'')}</div>
+      <div class="hi-actions">
+        <button class="hi-share" onclick="shareHistItem(${h.id})">↗ Partager</button>
+        <button class="hi-del" onclick="delHistItem(${h.id})">🗑 Supprimer</button>
+      </div>
+    </div>`).join('');
+}
+function delHistItem(id) {
+  try {
+    let hist = getHistory().filter(h => h.id !== id);
+    localStorage.setItem('sterifil-hist', JSON.stringify(hist));
+    renderHistory();
+  } catch(e) {}
+}
+function clearHistory() {
+  if (confirm('Effacer tout l\'historique ?')) {
+    localStorage.removeItem('sterifil-hist');
+    renderHistory();
+  }
+}
+function shareHistItem(id) {
+  const item = getHistory().find(h => h.id === id);
+  if (!item) return;
+  shareResponse(item.q, item.a);
+}
+</script>
+</body>
+</html>
